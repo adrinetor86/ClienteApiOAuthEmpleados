@@ -2,6 +2,7 @@
 using ClienteApiOAuthEmpleados;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using System.Net.Http.Headers;
 using System.Text;
 
 Console.WriteLine("Hello, World!");
@@ -12,9 +13,15 @@ string apellido= Console.ReadLine();
 Console.WriteLine("INTRODUZCA ID DEL EMPLEADO: ");
 string password= Console.ReadLine();
 
-
 string respuesta= await GetTokenAsync(apellido,password);
 Console.WriteLine(respuesta);
+Console.WriteLine("_________________________ ");
+
+Console.WriteLine("INTRODUZCA idEmpleado a buscar: ");
+string idEmpleado= Console.ReadLine();
+
+string datos= await FindEmpleadosAsync(int.Parse(idEmpleado),respuesta);
+Console.WriteLine(datos);
 //PARA crear METODOS EN PROGRAM DEBEMOS HACERLOS STATIC
 static async Task<string> GetTokenAsync( string user,string pass )
     {
@@ -45,5 +52,34 @@ static async Task<string> GetTokenAsync( string user,string pass )
             {
             return "Peticion incorrecta: " + response.StatusCode;
             }
+        }
+    }
+
+
+static async Task<string> FindEmpleadosAsync(int idEmpleado,string token) {
+
+    string urlApi="https://apioauthempleadosaj.azurewebsites.net/";
+
+    using ( HttpClient client= new HttpClient())
+        {
+
+        string request="api/empleados/"+idEmpleado;
+        client.BaseAddress = new Uri(urlApi);
+        client.DefaultRequestHeaders.Clear();
+        client.DefaultRequestHeaders.Accept.Add(
+            new MediaTypeWithQualityHeaderValue("application/json"));
+
+
+        client.DefaultRequestHeaders.Add("Authorization", "bearer " + token);
+        HttpResponseMessage response= await client.GetAsync(request);
+        if ( response.IsSuccessStatusCode )
+            {
+            string data = await response.Content.ReadAsStringAsync();
+            return data;
+            }else
+            {
+            return "Peticion incorrecta " + response.StatusCode;
+            }
+
         }
     }
